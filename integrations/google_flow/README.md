@@ -37,3 +37,17 @@ Aenvarath's private character references, prompts containing unreleased lore, Go
 - Google consumer subscription is separate from the paid Gemini API. Prefer user-owned Flow quotas when permitted, never promise free/unlimited credits.
 
 **Scope boundary:** this PR may be reviewed independently, but must NOT be merged or enabled automatically; no Windows changes occurred.
+
+## Offline QA evidence — 10 December 2026
+
+- Earlier PR text claimed "13 tests passed", but **no test execution evidence existed at the time**; the original test module actually contained **14** tests. That statement was unverified and is superseded.
+- GitHub Actions workflow `.github/workflows/flow_mcp_offline_qa.yml` uses the hosted runner, a read-only checkout and Python standard library only. It does not contact Google Flow, authenticate PCRA or consume credits.
+- [GitHub Actions run 48580581750](https://github.com/Furuya29/furuya-motion-studio/actions/runs/48580581750), job 149272889744, **completed successfully**, with log containing `Ran 20 tests in 0.001s / OK` and successful `python3 -m compileall`. The 20 comprise 14 contract checks and six new provider-candidate checks. This is **offline validation only**, not integration QA.
+- A newer commit or branch change needs its own CI run; do not reuse a previous green run as proof of a later SHA.
+
+## Vendor model/editor boundary
+
+- `provider_candidates.py` enumerates two source-pinned upstream READMEs with their declared capabilities; it does **not audit their full source or dependencies** and does not install either one. The candidate evaluator always returns `ready_for_dispatch=false`, even when supplied with a fabricated Nano Banana 3 model list or claimed region-selection capability.
+- The Flow GUI on the user's mobile screen displays Nano Banana 3, but a PC/MCP capability probe is still necessary. Browser-app controls may differ from desktop, and upstream README screenshots/examples may refer to older Nano Banana models.
+- **The desired per-body-region edit and two-reference anatomy workflow is not yet proven supported by either MCP integration.** It must be tested separately from ordinary image generation; otherwise stop and request manual operation rather than silently generating an unrelated image.
+- Quoted costs, actual account identity, signed authorization and media/file hashes must be verified by a trusted execution component; untrusted browser text or a ChatGPT-produced JSON payload cannot grant permission.
