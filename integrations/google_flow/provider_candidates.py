@@ -70,7 +70,7 @@ def evaluate_candidate(candidate: Candidate, observation: Mapping[str, Any] | No
         "source_pinned": True,
         "source_security_review_complete": False,
         "google_terms_review_complete": False,
-        "pcrA_runtime_approved": False,
+        "pcra_runtime_approved": False,
         "chrome_session_connected": False,
         "nano_banana_3_claimed_in_mock_observation": exact_model_visible,
         "nano_banana_3_verified_on_device": False,
