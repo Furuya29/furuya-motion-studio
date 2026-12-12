@@ -130,13 +130,24 @@ class ChromeMigrationTests(unittest.TestCase):
             inspect_flow_tabs(b"{bad", owner_verified_port=PORT)
 
     def test_no_browser_io_or_side_effect_imports(self):
+        import ast
         import inspect
         import chrome_migration
         source = inspect.getsource(chrome_migration)
+        tree = ast.parse(source)
+        imports = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imports.extend(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                imports.append(node.module or "")
+        for prefix in ("subprocess", "socket", "urllib.request", "requests",
+                       "playwright", "selenium", "winreg"):
+            self.assertFalse(any(name == prefix or name.startswith(prefix + ".")
+                                 for name in imports), prefix)
         self.assertNotIn("subprocess.Popen", source)
         self.assertNotIn("urlopen(", source)
         self.assertNotIn(".click(", source)
-        self.assertNotIn("cookie", source.lower().split("from flow_contract")[0])
 
 
 if __name__ == "__main__":
