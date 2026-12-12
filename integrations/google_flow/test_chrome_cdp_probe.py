@@ -5,7 +5,7 @@ import unittest
 from chrome_cdp_probe import probe_chrome_flow_readonly
 from flow_contract import FlowContractError
 
-ID = "18759b6a-c9e1-4729-a0b0-517a7b9d5d26"
+ID = "11111111-2222-3333-4444-555555555555"
 PORT = 61354
 TAB = {"type": "page", "url": "https://flow.google.com/project/" + ID,
        "webSocketDebuggerUrl": f"ws://127.0.0.1:{PORT}/devtools/page/abcdef1234"}
