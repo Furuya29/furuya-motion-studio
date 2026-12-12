@@ -51,3 +51,13 @@ Aenvarath's private character references, prompts containing unreleased lore, Go
 - The Flow GUI on the user's mobile screen displays Nano Banana 3, but a PC/MCP capability probe is still necessary. Browser-app controls may differ from desktop, and upstream README screenshots/examples may refer to older Nano Banana models.
 - **The desired per-body-region edit and two-reference anatomy workflow is not yet proven supported by either MCP integration.** It must be tested separately from ordinary image generation; otherwise stop and request manual operation rather than silently generating an unrelated image.
 - Quoted costs, actual account identity, signed authorization and media/file hashes must be verified by a trusted execution component; untrusted browser text or a ChatGPT-produced JSON payload cannot grant permission.
+
+## Chrome migration (12 December 2026)
+
+The owner explicitly replaced **Opera GX with installed Google Chrome** because Opera GX was consuming excessive RAM and disk. We located the **previously working** CDP/Flow/FFmpeg automation and evidence in the PCRA's private PR #44 rather than rewriting it. The legacy v0.13 CDP engine and the v0.14 owner-pinned session registry are retained for later reuse.
+
+- [Chrome migration runbook](CHROME_MIGRATION_RUNBOOK_2026-12-12.md): exact source provenance, Chrome 136+ dedicated-profile requirement, dynamic localhost port, no default Chrome restart, no Opera cookie copying, no additional paid API, no duplicate browser launcher, preserve old Opera data, staged promotion gates.
+- `chrome_migration.py` + `test_chrome_migration.py`: **inert launch preview**, profile separation and bounded Flow tab/WebSocket snapshot validation.
+- `chrome_cdp_probe.py` + `test_chrome_cdp_probe.py`: **read-only local CDP target discovery** with redirects and HTTP proxies disabled, no DOM interaction, no login inspection and no generation.
+- All these modules remain detached from PCRA runtime and cannot authenticate a Google session or generate assets. Acceptance requires real owner-attested browser process identity and PCRA receipt in a later installation.
+- The Chrome normal profile remains untouched; any automation profile is distinct and will require interactive Google login if not already provisioned. Reusing the installed executable saves a duplicate browser installation but does not promise zero added profile storage or RAM.
