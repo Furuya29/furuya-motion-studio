@@ -5,7 +5,7 @@ import unittest
 from chrome_migration import inspect_flow_tabs, plan_dedicated_chrome
 from flow_contract import FlowContractError
 
-PROJECT = "18759b6a-c9e1-4729-a0b0-517a7b9d5d26"
+PROJECT = "11111111-2222-3333-4444-555555555555"
 PORT = 61354
 PROFILE = r"E:\PCRemoteAgent\state\social_commerce\browser_profiles\flow_chrome_owner"
 DEFAULT = r"C:\Users\Owner\AppData\Local\Google\Chrome\User Data"
