@@ -1,0 +1,12 @@
+# Chrome preflight and Nano Banana 3 editor gates — 2026-12-12
+
+Status: staging only. No Windows execution, account access, generation, new bridge, or activation.
+
+- `Inspect-ChromeFlowHost.ps1` inventories installed Chrome candidates, process counts and listener counts. It does not read browser profiles, credentials or DevToolsActivePort; does not launch or stop any process. Registry paths are candidates, not trusted binary identities. Host must verify signature, profile isolation, ownership and PID-to-port mapping before CDP. No listener count alone proves CDP.
+- Run via the existing PCRA owner-authorized scope only after a fresh correlated status receipt and reconciliation of concurrent work. Preserve existing queue, HOLD, runtime, personal Chrome and Opera. A PowerShell syntax test or offline test is not host qualification.
+- The official Google announcement (2026-12-08) confirms flow.google.com and Nano Banana 3 editor availability: https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/
+- Official editor documentation: https://support.google.com/flow/answer/16729550?hl=en — object/region selection; staged edits; immediate object extraction and background removal. Image generation currently costs zero credits but uses daily per-model/resolution quota; tool quotas differ. Published ceilings do not establish live account entitlement or remaining quota.
+- `editor_effect_policy.py` categorizes *intents*, not selectors or dispatchable operations. Never treat selection as passive observation, or extraction/removal as harmless preparation. Unknown intents fail closed. Existing quote/receipt contract remains unchanged; a future provider must additionally bind quota bucket, units, live account/model, job identity and effect authorization to the exact operation. No inference of availability or zero cost from static documentation. No retries after ambiguous effects.
+- First live phase is inventory only. Then a dedicated existing Chrome session (owner login if needed), trusted port, one Flow tab, read-only DOM reconnaissance and model/editor observation. Only after a separate effect grant, test UI preparation without committing edits. A future minimal generation must use a disposable asset, not an approved canonical asset. No automation of login or bypass of service rules.
+
+CI for the new Python intent tests must be verified separately; Windows inventory is not tested by the Linux workflow.

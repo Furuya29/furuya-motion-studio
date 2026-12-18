@@ -1,0 +1,9 @@
+# Existing CDP session compatibility — staged, 2026-12-12 BRT
+
+The historical generic CDP provider already discovers Chrome, supports an explicit browser choice, persistent profiles, DOM/CDP commands and upload. Its reuse path checks health by PID and local endpoint but returns a matching session key before checking the requested browser. Do not pass a historical Opera key or assume health equals identity. Its legacy launch allocates a port before startup; the newer Chrome plan uses port 0. The future adapter must reconcile these two strategies explicitly rather than running two launchers.
+
+Use a distinct persistent logical key `flow_chrome_owner`, no implicit browser fallback, and reject ambiguous/stale session metadata instead of stopping or relaunching any browser. The private runtime collector must independently verify signed/approved binary identity, resolved paths and reparse/alias isolation, owner SID, process creation identity, interactive session, actual user-data-dir and exclusive loopback PID/port mapping. A registry record alone is not proof. A matching metadata preview is not proof of authentication or authorization.
+
+`chrome_session_admission.py` checks supplied observations without I/O; seven fixture tests exercise mismatch rejection. It does not produce trustworthy observations or allow dispatch. Actual integration must reuse existing PCRA CDP transport and scoped admission; do not copy private implementation, account/project identifiers or credentials to this public repository. Follow with exact Flow tab inspection before any DOM action. No live tests yet.
+
+Windows host gate: PCRA communication remains unconfirmed (latest incident in private repository; no new job emitted here). No launch, profile creation, account access, effect or credit use. The OS for general installation is separate and still gated.
