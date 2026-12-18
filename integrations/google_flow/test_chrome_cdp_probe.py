@@ -7,7 +7,7 @@ from flow_contract import FlowContractError
 
 ID = "11111111-2222-3333-4444-555555555555"
 PORT = 61354
-TAB = {"type": "page", "url": "https://flow.google.com/project/" + ID,
+TAB = {"type": "page", "id": "abcdef1234", "url": "https://flow.google.com/project/" + ID,
        "webSocketDebuggerUrl": f"ws://127.0.0.1:{PORT}/devtools/page/abcdef1234"}
 
 

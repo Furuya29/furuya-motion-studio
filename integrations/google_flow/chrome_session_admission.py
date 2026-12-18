@@ -1,10 +1,9 @@
 """Pure admission preview for reuse of an existing owner-scoped Chrome session.
 
-No filesystem or browser I/O. Evidence must come from a future authenticated
+No filesystem or browser I/O. Evidence must come from an authenticated
 host collector; this module cannot authenticate observations or grant access.
 Never feed an old Opera session key into the generic legacy start() method.
 """
-from pathlib import PureWindowsPath
 from typing import Mapping
 from chrome_migration import _win_path
 from flow_contract import FlowContractError

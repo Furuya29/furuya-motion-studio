@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from flow_contract import FlowContractError
 
 _UUID = re.compile(r"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$", re.I)
-_DEBUG_PATH = re.compile(r"^/devtools/page/[A-Za-z0-9_-]{5,200}$")
+_TARGET_ID = re.compile(r"[A-Za-z0-9_-]{5,200}")
 _DRIVE = re.compile(r"^[A-Za-z]:[\\/]")
 MAX_CDP_RESPONSE_BYTES = 150_000
 MAX_TABS = 100
@@ -27,7 +27,8 @@ def _win_path(value: str, label: str) -> PureWindowsPath:
             any(ch in value for ch in ("\x00", "\n", "\r", '"'))):
         raise FlowContractError(f"Invalid {label}")
     p = PureWindowsPath(value)
-    if not p.is_absolute() or ".." in p.parts:
+    if (not p.is_absolute() or ".." in p.parts or
+            any(part.endswith((" ", ".")) or ":" in part for part in p.parts[1:])):
         raise FlowContractError(f"Unsafe {label}")
     return p
 
@@ -96,66 +97,80 @@ def plan_dedicated_chrome(
     }
 
 
-def inspect_flow_tabs(raw: bytes, *, owner_verified_port: int,
-                      expected_project_id: str | None = None) -> dict[str, Any]:
-    """Parse a bounded localhost /json/list snapshot obtained by trusted PCRA.
+def _flow_path(url: str, project: str | None) -> str | None:
+    # Reject ambiguous delimiters before urlsplit strips control characters.
+    if (not isinstance(url, str) or len(url) > 2048 or not url.isascii()
+            or any(ord(c) <= 32 or ord(c) == 127 or c in "#\\" for c in url)):
+        return None
+    try:
+        page = urlsplit(url)
+    except ValueError:
+        return None
+    if page.scheme != "https" or page.netloc not in ("flow.google.com", "flow.google.com:443"):
+        return None
+    if page.path == "/":
+        return "/" if project is None else None
+    parts = page.path.removesuffix("/").split("/")
+    if (len(parts) < 3 or parts[:2] != ["", "project"] or not _UUID.fullmatch(parts[2])
+            or (project is not None and parts[2] != project)
+            or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", item) for item in parts[3:])):
+        return None
+    return page.path
 
-    A matched tab is NOT evidence of Google authentication, model availability
-    or permission to run generation. Returns no WebSocket URL or page title.
-    """
-    if type(owner_verified_port) is not int or not 1024 <= owner_verified_port <= 65535:
+
+def _unique_keys(pairs):
+    obj = dict(pairs)
+    if len(pairs) != len(obj):
+        raise FlowContractError("Ambiguous CDP metadata")
+    return obj
+
+
+def _flow_target(raw: bytes, port: int, project: str | None) -> tuple[int, str | None, str | None]:
+    """Return count, internal socket and path. Never pass the latter two to a receipt."""
+    if type(port) is not int or not 1024 <= port <= 65535:
         raise FlowContractError("Unverified CDP port")
-    if expected_project_id is not None and not _UUID.fullmatch(expected_project_id):
+    if project is not None and (not isinstance(project, str) or not _UUID.fullmatch(project)):
         raise FlowContractError("Invalid Flow project ID")
     if not isinstance(raw, bytes) or len(raw) > MAX_CDP_RESPONSE_BYTES:
         raise FlowContractError("Invalid CDP snapshot size")
     try:
-        tabs = json.loads(raw)
-    except (UnicodeError, ValueError) as exc:
-        raise FlowContractError("Invalid CDP snapshot") from exc
+        tabs = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_keys)
+    except (ValueError, RecursionError):
+        raise FlowContractError("Invalid CDP snapshot") from None
     if not isinstance(tabs, list) or len(tabs) > MAX_TABS:
         raise FlowContractError("Unbounded CDP target list")
 
-    valid = []
+    matches = []
     for tab in tabs:
-        if not isinstance(tab, dict) or tab.get("type") != "page":
-            continue
-        url, socket = tab.get("url"), tab.get("webSocketDebuggerUrl")
-        if not isinstance(url, str) or len(url) > 2048 or not isinstance(socket, str):
-            continue
-        try:
-            page = urlsplit(url)
-            cdp = urlsplit(socket)
-            valid_page = (
-                page.scheme == "https" and page.hostname == "flow.google.com"
-                and page.port in (None, 443) and not page.username
-                and not page.password and not page.fragment
-                and (page.path == "/" or page.path.startswith("/project/"))
-            )
-            if not valid_page:
-                continue
-            if expected_project_id is not None:
-                prefix = "/project/" + expected_project_id
-                if page.path != prefix and not page.path.startswith(prefix + "/"):
-                    continue
-            valid_socket = (
-                cdp.scheme == "ws" and cdp.hostname == "127.0.0.1"
-                and cdp.port == owner_verified_port
-                and _DEBUG_PATH.fullmatch(cdp.path) is not None
-                and not cdp.query and not cdp.fragment
-                and not cdp.username and not cdp.password
-            )
-            if not valid_socket:
-                continue
-            valid.append(tab)
-        except (TypeError, ValueError):
-            continue
+        if not isinstance(tab, dict):
+            raise FlowContractError("Invalid target entry")
+        if tab.get("type") == "page":
+            path = _flow_path(tab.get("url"), project)
+            if path is not None:
+                matches.append((tab, path))
+    # Count before inspecting sockets. A second page with no socket is still ambiguous.
+    if len(matches) != 1:
+        return len(matches), None, None
+    tab, path = matches[0]
+    target = tab.get("id")
+    if (not isinstance(target, str) or not _TARGET_ID.fullmatch(target)
+            or sum(t.get("id") == target for t in tabs) != 1):
+        return 0, None, None
+    socket = f"ws://127.0.0.1:{port}/devtools/page/{target}"
+    if tab.get("webSocketDebuggerUrl") != socket:
+        return 0, None, None
+    return 1, socket, path
 
+
+def inspect_flow_tabs(raw: bytes, *, owner_verified_port: int,
+                      expected_project_id: str | None = None) -> dict[str, Any]:
+    """Summarize metadata without returning a socket, path, project ID or title."""
+    count, _, _ = _flow_target(raw, owner_verified_port, expected_project_id)
     return {
-        "status": "FLOW_TAB_MATCHED_READONLY" if len(valid) == 1
-                  else ("FLOW_TAB_MISSING" if not valid else "FLOW_TAB_AMBIGUOUS"),
-        "matching_tabs": len(valid),
-        "flow_page_observed": len(valid) == 1,
+        "status": "FLOW_TAB_MATCHED_READONLY" if count == 1
+                  else ("FLOW_TAB_MISSING" if not count else "FLOW_TAB_AMBIGUOUS"),
+        "matching_tabs": count,
+        "flow_page_observed": count == 1,
         "google_login_verified": False,
         "nano_banana_3_verified": False,
         "editor_region_selection_verified": False,

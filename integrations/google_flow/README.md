@@ -1,6 +1,6 @@
 # Google Flow / Nano Banana 3 — staged MCP adapter (NOT ACTIVE)
 
-**Status:** Offline contract and tests only. No Google account, browser session, cookies, existing Flow subscription, MCP transport, PCRA runtime, or local Windows host is connected by this code. The module produces **non-executable plans**, always `dispatch_enabled=false`; it is NOT yet a working MCP server.
+The MCP contract keeps `dispatch_enabled=false`. A separate owner-side Python adapter can qualify a Windows host and request a first interactive Chrome session through the existing PCRA provider. It requires the private host's grants and an explicit local owner action. This draft has no registered remote action or live account integration. See [Windows qualification and motion-reference QA](CHROME_OWNER_AND_MOTION_QA.md).
 
 ## Purpose
 
@@ -13,7 +13,7 @@ Aenvarath's private character references, prompts containing unreleased lore, Go
 - `flow_contract.py`: strict typed allowlist for read-only account inspection, project listing and job status; staged image/video generation, asset downloads; model identity, quote, credit ceiling, receipt and account identity checks; deterministic SHA256 request identifier.
 - `test_flow_contract.py`: local stdlib unit tests with fake account capabilities, zero network or credit use.
 - Run: `python -m unittest discover -s integrations/google_flow -p 'test_*.py' -v`.
-- No dispatch implemented. This staging code cannot invoke Google or PCRA.
+- No MCP dispatch. The owner adapter accepts the existing engine from the trusted host. Never pass engine callbacks or session observations through MCP.
 
 ## Community servers to audit later (no dependency installed)
 
@@ -28,7 +28,7 @@ Aenvarath's private character references, prompts containing unreleased lore, Go
 2. Audit third-party source, dependencies, licenses and applicable Google terms. Choose one version pinned by commit SHA, isolate Chrome profile, lock CDP to loopback, and maintain uninstall/rollback.
 3. Actual PCRA MCP client must mediate every invocation with authenticated typed grants, immutable job correlation and real receipts. `plan_for_provider` is not authorization: its provider claims must be verified by trusted PCRA code, not by the browser response or model-generated JSON.
 4. Read-only capabilities probe: account, subscription tier, precise Nano Banana 3 model label, supported editing tools, quota, credit prices, session.
-5. Once read-only passes, an expressly authorized low-budget test edits one region of a canonical art reference; save image, prompt, model, before/after QA, usage and PCRA receipt. Fail closed if interface changes; never silently switch model.
+5. Once read-only passes, an expressly authorized low-budget test edits one region of a disposable, non-canonical asset; save image, prompt, model, before/after QA, usage and PCRA receipt. Fail closed if interface changes; never silently switch model.
 
 ## Source of truth
 
@@ -54,10 +54,10 @@ Aenvarath's private character references, prompts containing unreleased lore, Go
 
 ## Chrome migration (12 December 2026)
 
-The owner explicitly replaced **Opera GX with installed Google Chrome** because Opera GX was consuming excessive RAM and disk. We located the **previously working** CDP/Flow/FFmpeg automation and evidence in the PCRA's private PR #44 rather than rewriting it. The legacy v0.13 CDP engine and the v0.14 owner-pinned session registry are retained for later reuse.
+The owner explicitly replaced **Opera GX with installed Google Chrome** because Opera GX was consuming excessive RAM and disk. We located the **previously working** CDP/Flow/FFmpeg automation and evidence in the PCRA's private PR #44 rather than rewriting it. The Windows adapter reuses the v0.13 CDP engine. Historical Opera sessions remain separate.
 
 - [Chrome migration runbook](CHROME_MIGRATION_RUNBOOK_2026-12-12.md): exact source provenance, Chrome 136+ dedicated-profile requirement, dynamic localhost port, no default Chrome restart, no Opera cookie copying, no additional paid API, no duplicate browser launcher, preserve old Opera data, staged promotion gates.
 - `chrome_migration.py` + `test_chrome_migration.py`: **inert launch preview**, profile separation and bounded Flow tab/WebSocket snapshot validation.
 - `chrome_cdp_probe.py` + `test_chrome_cdp_probe.py`: **read-only local CDP target discovery** with redirects and HTTP proxies disabled, no DOM interaction, no login inspection and no generation.
-- All these modules remain detached from PCRA runtime and cannot authenticate a Google session or generate assets. Acceptance requires real owner-attested browser process identity and PCRA receipt in a later installation.
+- No adapter is installed in the PCRA runtime. Real owner-attested session identity and scoped receipts are still required.
 - The Chrome normal profile remains untouched; any automation profile is distinct and will require interactive Google login if not already provisioned. Reusing the installed executable saves a duplicate browser installation but does not promise zero added profile storage or RAM.

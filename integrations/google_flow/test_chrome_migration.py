@@ -23,7 +23,7 @@ def options(**kwargs):
 
 def tab(url=None, ws=None):
     return {
-        "type": "page",
+        "type": "page", "id": "abcDEF123456",
         "url": url or "https://flow.google.com/project/" + PROJECT,
         "webSocketDebuggerUrl": ws or f"ws://127.0.0.1:{PORT}/devtools/page/abcDEF123456"
     }
